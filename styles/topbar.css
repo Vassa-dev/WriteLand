@@ -1,0 +1,267 @@
+/* the right side of the window: the page area and the backdrop button */
+#main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+#main > #desk {
+  min-height: 0;
+}
+
+/* the bar at the top: Formatting | Summary | Writing goal */
+#topbar {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+#tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 16px 0;
+}
+
+.tab {
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.tab-panel {
+  padding: 10px 16px 12px;
+}
+
+.tab-panel.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* summary tab */
+#summary-mount {
+  max-width: 760px;
+}
+
+#summary-mount .summary-field {
+  height: 64px;
+}
+
+#summary-mount .summary-textarea {
+  font-size: 13px;
+  line-height: 18px;
+  border-color: var(--border);
+}
+
+/* writing goal tab */
+.goal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+#goal-progress {
+  flex: 1;
+  min-width: 260px;
+  max-width: 560px;
+}
+
+.goal-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+#goal-text {
+  font-weight: 600;
+}
+
+#goal-note {
+  color: var(--text-muted);
+}
+
+.goal-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--hover);
+  overflow: hidden;
+}
+
+#goal-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.goal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sticker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--accent-softer);
+  color: var(--accent-strong);
+  cursor: pointer;
+}
+
+.sticker:hover {
+  background: var(--accent-soft);
+}
+
+.sticker svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#goal-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#goal-input {
+  box-sizing: border-box;
+  width: 100px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+/* calendar */
+#calendar-wrap {
+  position: relative;
+}
+
+#calendar-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  width: 262px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#cal-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cal-nav {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cal-nav:hover {
+  background: var(--hover);
+}
+
+#cal-weekdays,
+#cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+#cal-weekdays span {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.cal-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.cal-day.partial {
+  background: var(--accent-softer);
+}
+
+.cal-day.reached {
+  background: var(--accent);
+  color: var(--accent-on);
+  font-weight: 600;
+}
+
+.cal-day.today {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px var(--text-muted);
+}
+
+#cal-summary {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}

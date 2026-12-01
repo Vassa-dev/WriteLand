@@ -1,0 +1,257 @@
+:root {
+  /* accent: chosen from the theme panel */
+  --accent: #ec4899;
+  --accent-strong: #db2777;
+  --accent-soft: #fce7f3;
+  --accent-softer: #fdf2f8;
+  --accent-on: #fff;
+
+  /* light theme */
+  --desk: #e4e4e7;
+  --panel: #f4f4f5;
+  --surface: #fff;
+  --hover: #e8e8ea;
+  --border: #d4d4d8;
+  --outline: #000;
+  --text: #111;
+  --text-muted: #5f5f67;
+  --text-faint: #a1a1aa;
+  --guide: #e0e0e4;
+  --guide-hover: #c9c9d1;
+  color-scheme: light;
+}
+
+:root[data-accent="blue"] {
+  --accent: #3b6fd4;
+  --accent-strong: #2f5cb8;
+  --accent-soft: #dbe4f3;
+  --accent-softer: #eff4fc;
+  --accent-on: #fff;
+}
+
+:root[data-accent="yellow"] {
+  --accent: #eab308;
+  --accent-strong: #ca8a04;
+  --accent-soft: #fef9c3;
+  --accent-softer: #fefce8;
+  --accent-on: #422006;
+}
+
+:root[data-accent="green"] {
+  --accent: #16a34a;
+  --accent-strong: #15803d;
+  --accent-soft: #dcfce7;
+  --accent-softer: #f0fdf4;
+  --accent-on: #fff;
+}
+
+/* night theme (must stay after the accent blocks) */
+:root[data-theme="night"] {
+  --desk: #141418;
+  --panel: #1d1d22;
+  --surface: #26262c;
+  --hover: #33333a;
+  --border: #3b3b44;
+  --outline: #8b8b96;
+  --text: #e6e6ea;
+  --text-muted: #a1a1aa;
+  --text-faint: #6b6b75;
+  --guide: #30303a;
+  --guide-hover: #484852;
+  --accent-soft: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --accent-softer: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color-scheme: dark;
+}
+
+/* the dropdown arrow is a picture, so night needs its own light one */
+:root[data-theme="night"] #toolbar select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23e6e6ea' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5l3 3 3-3'/%3E%3C/svg%3E");
+}
+
+/* app-wide basics */
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--desk);
+  color: var(--text);
+  font-family:
+    system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* sidebar and page side by side, under the toolbar */
+#workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* buttons used in more than one place */
+.accent-button {
+  height: 32px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.accent-button:hover {
+  background: var(--accent-strong);
+}
+
+.plain-button {
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border);
+}
+
+/* the quick flash when a summary is saved */
+@keyframes summary-saved {
+  from {
+    border-color: var(--accent);
+    background: var(--accent-softer);
+  }
+  to {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+/* renaming in place: the text itself becomes editable, nothing else changes */
+.is-editing {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+  outline: none;
+  text-overflow: clip;
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+.is-editing.invalid {
+  box-shadow: 0 1px 0 #dc2626;
+}
+
+.card-title.is-editing {
+  display: block;
+  overflow: visible;
+}
+
+/* a summary typing area, used in boxes and in the Summary tab */
+.summary-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.summary-textarea {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  cursor: text;
+  user-select: text;
+}
+
+.summary-textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.summary-textarea:hover {
+  border-color: var(--border);
+}
+
+.summary-textarea:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.summary-textarea.saved {
+  animation: summary-saved 0.7s ease-out;
+}
+
+.summary-actions {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: none;
+  gap: 4px;
+}
+
+.summary-field:focus-within .summary-actions {
+  display: flex;
+}
+
+.summary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.summary-action:hover {
+  background: var(--hover);
+}
+
+.summary-action.ok {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.summary-action svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

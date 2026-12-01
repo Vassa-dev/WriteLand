@@ -1,0 +1,123 @@
+/* the gray desk the page sits on */
+#desk {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 40px;
+  overflow: auto;
+}
+
+/* the paper area: one page wide, as tall as the text needs */
+#editor {
+  --page-gap: 28px; /* the space between two pages */
+  position: relative;
+  width: var(--page-w, 8.5in);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--page-margin, 1in);
+  color: var(--text);
+  font-family: "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* the sheets: white pages one after another, each with its own shadow */
+#editor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--surface) 0,
+    var(--surface) var(--page-h, 11in),
+    transparent var(--page-h, 11in),
+    transparent calc(var(--page-h, 11in) + var(--page-gap))
+  );
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.2))
+    drop-shadow(0 8px 24px rgba(0, 0, 0, 0.15));
+}
+
+.ProseMirror {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  min-height: calc(var(--page-h, 11in) - 2 * var(--page-margin, 1in));
+}
+
+.ProseMirror p {
+  margin: 0;
+}
+
+/* paragraph indents */
+.ProseMirror p[data-indent] {
+  text-indent: 48px;
+}
+
+.ProseMirror p[data-indent][style*="text-align: right"] {
+  text-indent: 0;
+  padding-right: 48px;
+}
+
+.ProseMirror p[data-indent][style*="text-align: center"] {
+  text-indent: 0;
+  padding-left: 48px;
+}
+
+/* dividers (padding, not margin, so page breaks measure exactly) */
+.ProseMirror .divider {
+  margin: 0;
+  padding: 16px 0;
+  text-align: center;
+  user-select: none;
+}
+
+.ProseMirror .divider[data-divider="line"] {
+  height: 1px;
+  background-color: currentColor;
+  background-clip: content-box;
+}
+
+.ProseMirror .divider.ProseMirror-selectednode {
+  color: var(--accent);
+}
+
+/* page breaks and page numbers */
+.page-spacer {
+  display: block;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.page-numbers {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.page-number {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+/* shown when no file is open */
+#no-file {
+  margin-top: 18vh;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.no-file-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}

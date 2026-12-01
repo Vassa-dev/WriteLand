@@ -1,0 +1,341 @@
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 260px;
+  background: var(--panel);
+  font-size: 13px;
+}
+
+/* nothing opened yet */
+#sidebar-empty {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  font-weight: bold;
+}
+
+.empty-text {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+}
+
+/* workspace header */
+#sidebar-workspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+#workspace-row {
+  --row-bg: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--row-bg);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+#workspace-row:hover {
+  --row-bg: var(--hover);
+}
+
+#workspace-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.workspace-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.workspace-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* hides the folder lines behind the pen */
+.workspace-icon .pen-knockout {
+  fill: var(--row-bg);
+  stroke: var(--row-bg);
+  stroke-width: 3.2;
+}
+
+/* file tree */
+#tree {
+  flex: 1;
+  overflow: auto;
+  padding: 6px 0;
+}
+
+.tree-children {
+  position: relative;
+}
+
+/* indent guide, like VS Code */
+.tree-children::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(12px + (var(--depth) - 1) * 16px + 5px);
+  width: 1px;
+  background: var(--guide);
+  pointer-events: none;
+}
+
+#tree:hover .tree-children::before {
+  background: var(--guide-hover);
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 12px 0 calc(12px + var(--depth, 0) * 16px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tree-row:hover {
+  background: var(--hover);
+}
+
+.tree-spacer {
+  flex-shrink: 0;
+  width: 10px;
+}
+
+.tree-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* arrows */
+.chevron {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+/* the draggable edge (always visible) */
+#resizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 12px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  cursor: col-resize;
+}
+
+#resizer:hover,
+body.resizing #resizer {
+  background: var(--hover);
+  border-left-color: var(--accent);
+}
+
+#resizer .grip {
+  width: 3px;
+  height: 3px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  box-shadow:
+    0 7px 0 var(--text-muted),
+    0 14px 0 var(--text-muted);
+}
+
+body.resizing,
+body.resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* new file / new folder buttons */
+.row-actions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.row-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.row-action:hover {
+  background: var(--border);
+}
+
+.row-action svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* the file that is open */
+.tree-row.active {
+  background: var(--accent-softer);
+}
+/* the folder new items will go into */
+.tree-row.selected {
+  background: var(--accent-soft);
+}
+
+/* the name box that appears in the tree */
+.tree-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 12px 0 calc(12px + var(--depth, 0) * 16px);
+}
+
+.tree-input {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--surface);
+  font: inherit;
+  outline: none;
+}
+
+.tree-input.invalid {
+  border-color: #dc2626;
+}
+
+.tree-error {
+  padding: 2px 12px 4px 34px;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.tree-error:empty {
+  display: none;
+}
+
+/* right-click menu */
+#context-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 140px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+}
+
+#context-menu button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+#context-menu button:hover {
+  background: var(--hover);
+}
+
+#tree-root {
+  --depth: 1;
+}
+
+/* long names get "..." instead of wrapping */
+.tree-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#tree {
+  overflow-x: hidden;
+}
+
+/* dragging rows */
+.tree-row.dragging {
+  opacity: 0.4;
+}
+
+.tree-row.drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.tree-row.drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.tree-row.drop-inside,
+#workspace-row.drop-inside {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#tree.drop-root {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* a bigger click target for the arrows (the drawing stays the same size) */
+.tree-row .chevron,
+#workspace-row .chevron {
+  box-sizing: content-box;
+  padding: 4px;
+  margin: -4px;
+}
