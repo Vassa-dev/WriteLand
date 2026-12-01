@@ -2,7 +2,7 @@ import { setDeskMode, getDeskMode } from "./desk.js";
 import { leaveFile, openFile } from "./files.js";
 import {
   FOLDER_CLOSED_SVG,
-  FILE_SVG,
+  pageIcon,
   EDIT_SVG,
   CLOSE_SVG,
   svgElement,
@@ -44,13 +44,13 @@ function plural(n, word) {
 // so the text on top is always easy to read -----
 const BACKDROPS = [
   { key: "", label: "Default" },
-  { key: "paper", label: "Paper", light: "#f3ede2", night: "#201b15" },
-  { key: "rose", label: "Rose", light: "#f4e1e8", night: "#241a1f" },
-  { key: "peach", label: "Peach", light: "#f8e6d6", night: "#261d15" },
-  { key: "butter", label: "Butter", light: "#f6efc9", night: "#23210f" },
-  { key: "mint", label: "Mint", light: "#dcefe2", night: "#14231a" },
-  { key: "sky", label: "Sky", light: "#dce9f6", night: "#141e2b" },
-  { key: "lavender", label: "Lavender", light: "#e6e0f3", night: "#1c1829" },
+  { key: "paper", label: "Paper", light: "#e3d5bd", night: "#3d3427" },
+  { key: "rose", label: "Rose", light: "#efc4d0", night: "#46303a" },
+  { key: "peach", label: "Peach", light: "#f5cfae", night: "#4a3526" },
+  { key: "butter", label: "Butter", light: "#efdf94", night: "#454022" },
+  { key: "mint", label: "Mint", light: "#bfe3cc", night: "#2a4636" },
+  { key: "sky", label: "Sky", light: "#bcd7f0", night: "#2b4258" },
+  { key: "lavender", label: "Lavender", light: "#d3c8ef", night: "#3d3556" },
 ];
 
 function isNight() {
@@ -199,27 +199,17 @@ function paint() {
     const empty = document.createElement("p");
     empty.className = "folder-empty";
     empty.textContent =
-      "Nothing in this folder yet. Use the new file button in the sidebar to add a page, or add a group above.";
+      "Nothing in this folder yet. Use the new file button in the sidebar to add a page, or start a new section above.";
     sectionsEl.replaceChildren(empty);
     return;
   }
 
   const grouped = new Set(groups.flatMap((g) => g.items));
   const sections = [
-    makeSection(
-      null,
-      items.filter((e) => !grouped.has(e.name)),
-      groups.length > 0,
-    ),
+    makeSection(null, items.filter((e) => !grouped.has(e.name))),
   ];
   for (const g of groups) {
-    sections.push(
-      makeSection(
-        g,
-        items.filter((e) => g.items.includes(e.name)),
-        true,
-      ),
-    );
+    sections.push(makeSection(g, items.filter((e) => g.items.includes(e.name))));
   }
   sectionsEl.replaceChildren(...sections);
 }
@@ -252,9 +242,10 @@ async function removeGroup(group) {
 
 addGroupButton.addEventListener("click", async () => {
   if (!shown) return;
+  closeBackdropPopover();
   const group = {
     id: "g" + Date.now().toString(36),
-    name: "New group",
+    name: "New section",
     items: [],
   };
   shown.groups.push(group);
@@ -269,28 +260,28 @@ addGroupButton.addEventListener("click", async () => {
   }
 });
 
-function makeSection(group, entries, hasGroups) {
+function makeSection(group, entries) {
   const section = document.createElement("section");
-  section.className = "section";
+  section.className = "section " + (group ? "section-group" : "section-loose");
+  if (!entries.length) section.classList.add("empty");
   if (group) section.dataset.group = group.id;
 
-  if (group || hasGroups) {
+  // only real groups get a heading
+  if (group) {
     const head = document.createElement("div");
     head.className = "group-head";
 
     const title = document.createElement("span");
     title.className = "group-title";
-    title.textContent = group ? group.name : "No group";
+    title.textContent = group.name;
     head.append(title);
 
-    if (group) {
-      const pen = document.createElement("button");
-      pen.className = "title-edit";
-      pen.title = "Rename group";
-      pen.append(svgElement(EDIT_SVG));
-      pen.addEventListener("click", () => renameGroup(group, title));
-      head.append(pen);
-    }
+    const pen = document.createElement("button");
+    pen.className = "title-edit";
+    pen.title = "Rename section";
+    pen.append(svgElement(EDIT_SVG));
+    pen.addEventListener("click", () => renameGroup(group, title));
+    head.append(pen);
 
     const words = entries.reduce((sum, e) => sum + (e.words || 0), 0);
     const meta = document.createElement("span");
@@ -298,14 +289,13 @@ function makeSection(group, entries, hasGroups) {
     meta.textContent = `${plural(entries.length, "item")} · ${plural(words, "word")}`;
     head.append(meta);
 
-    if (group) {
-      const remove = document.createElement("button");
-      remove.className = "group-remove";
-      remove.title = "Remove group (the pages stay)";
-      remove.append(svgElement(CLOSE_SVG));
-      remove.addEventListener("click", () => removeGroup(group));
-      head.append(remove);
-    }
+    const remove = document.createElement("button");
+    remove.className = "group-remove";
+    remove.title = "Remove section (the pages stay)";
+    remove.append(svgElement(CLOSE_SVG));
+    remove.addEventListener("click", () => removeGroup(group));
+    head.append(remove);
+
     section.append(head);
   }
 
@@ -313,12 +303,10 @@ function makeSection(group, entries, hasGroups) {
   grid.className = "card-grid";
   if (entries.length) {
     grid.replaceChildren(...entries.map(makeCard));
-  } else if (group || hasGroups) {
+  } else if (group) {
     const hint = document.createElement("div");
     hint.className = "group-empty";
-    hint.textContent = group
-      ? "Drag pages here"
-      : "Drop a page here to take it out of its group";
+    hint.textContent = "Drag pages here";
     grid.append(hint);
   }
   section.append(grid);
@@ -348,7 +336,7 @@ async function writeSummary(entry, text) {
   const doc = parseDocument(await window.api.readFile(entry.path));
   await window.api.writeFile(
     entry.path,
-    serializeDocument(doc.html, doc.page, text),
+    serializeDocument(doc.html, { ...doc, summary: text }),
   );
 }
 
@@ -376,7 +364,7 @@ function makeCard(entry) {
   });
 
   head.append(
-    svgElement(entry.isDirectory ? FOLDER_CLOSED_SVG : FILE_SVG),
+    svgElement(entry.isDirectory ? FOLDER_CLOSED_SVG : pageIcon(entry.icon)),
     title,
     pen,
   );
@@ -493,6 +481,7 @@ async function dropInView(dragged, groupId, refName, zone) {
     showNotice("Could not move that.");
   } finally {
     drag.current = null;
+    viewEl.classList.remove("is-dragging");
   }
 }
 
@@ -508,10 +497,12 @@ function wireCardDrag(card, entry) {
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("text/plain", entry.name);
     card.classList.add("dragging");
+    setTimeout(() => viewEl.classList.add("is-dragging"), 0);
   });
 
   card.addEventListener("dragend", () => {
     drag.current = null;
+    viewEl.classList.remove("is-dragging");
     card.classList.remove("dragging");
     clearMarks();
   });

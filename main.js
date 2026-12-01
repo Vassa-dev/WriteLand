@@ -89,15 +89,35 @@ function defaultCompare(a, b) {
 }
 
 // one folder's contents: in its saved order, then anything new alphabetically
+// the icon saved in a page's header, read from the first few KB only
+function readHeaderIcon(filePath) {
+  try {
+    const fd = fs.openSync(filePath, 'r')
+    const buffer = Buffer.alloc(4096)
+    const bytes = fs.readSync(fd, buffer, 0, 4096, 0)
+    fs.closeSync(fd)
+    const match = buffer.toString('utf8', 0, bytes).match(/^<!--writeland (\{.*?\})-->/)
+    if (!match) return ''
+    const meta = JSON.parse(match[1])
+    return typeof meta.icon === 'string' ? meta.icon : ''
+  } catch {
+    return ''
+  }
+}
+
 function listDirectory(dirPath) {
   const entries = fs
     .readdirSync(dirPath, { withFileTypes: true })
     .filter((entry) => !entry.name.startsWith("."))
-    .map((entry) => ({
-      name: entry.name,
-      path: path.join(dirPath, entry.name),
-      isDirectory: entry.isDirectory(),
-    }));
+    .map((entry) => {
+      const full = path.join(dirPath, entry.name)
+      const isDirectory = entry.isDirectory()
+      const item = { name: entry.name, path: full, isDirectory }
+      if (!isDirectory && entry.name.toLowerCase().endsWith('.html')) {
+        item.icon = readHeaderIcon(full)
+      }
+      return item
+    })
 
   const rank = new Map((readOrder(dirPath) || []).map((n, i) => [n, i]));
   entries.sort((a, b) => {

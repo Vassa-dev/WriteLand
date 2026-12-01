@@ -2,7 +2,7 @@ import {
   fileRenamed,
   fileDeleted,
   flushSave,
-  setPageIfOpen,
+  setPageSettingsIfOpen,
   setSummaryIfOpen,
 } from "../files.js";
 import { openFileDialog } from "../dialog.js";
@@ -63,22 +63,26 @@ export async function removeItem({ entry, item }) {
   notifyTreeChange();
 }
 
-// ----- change the page size of an existing file -----
+// ----- page settings: page size + whether the page counts toward the goal -----
 export async function changePageSize(entry) {
   await flushSave();
-  const raw = await window.api.readFile(entry.path);
-  const { page: current, summary, html } = parseDocument(raw);
+  const doc = parseDocument(await window.api.readFile(entry.path));
   openFileDialog({
-    title: "Page size",
+    title: "Page settings",
     okLabel: "Apply",
     askName: false,
-    page: current,
-    onSubmit: async ({ page }) => {
+    askCounts: true,
+    page: doc.page,
+    counts: doc.counts,
+    askIcon: true,
+    icon: doc.icon,
+    onSubmit: async ({ page, counts, icon }) => {
       await window.api.writeFile(
         entry.path,
-        serializeDocument(html, page, summary),
+        serializeDocument(doc.html, { ...doc, page, counts, icon }),
       );
-      setPageIfOpen(entry.path, page);
+      setPageSettingsIfOpen(entry.path, { page, counts, icon });
+      notifyTreeChange();
     },
   });
 }
@@ -110,7 +114,7 @@ export async function editSummary(entry) {
       } else {
         await window.api.writeFile(
           entry.path,
-          serializeDocument(doc.html, doc.page, text),
+          serializeDocument(doc.html, { ...doc, summary: text }),
         );
         setSummaryIfOpen(entry.path, text);
       }

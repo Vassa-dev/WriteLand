@@ -15,12 +15,6 @@
   </head>
   <body>
     <div id="topbar">
-      <div id="tabs">
-        <button class="tab active" data-tab="formatting">Formatting</button>
-        <button class="tab" data-tab="summary">Summary</button>
-        <button class="tab" data-tab="goal">Writing goal</button>
-      </div>
-
       <div id="toolbar">
         <div class="toolbar-group">
           <div class="toolbar-row">
@@ -157,15 +151,53 @@
               </div>
             </div>
           </div>
+
+          <div class="separator"></div>
+
+          <div class="toolbar-group">
+            <div class="toolbar-row">
+              <div class="split-button">
+                <button class="icon-button" id="numbers-button" title="Page numbers on/off">
+                  <svg viewBox="0 0 16 16">
+                    <path d="M3.5 2h9v12h-9zM6.5 11.5h3" />
+                  </svg>
+                </button>
+                <button class="arrow-button" id="numbers-arrow" title="Page number settings">
+                  <svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" /></svg>
+                </button>
+                <div id="numbers-menu" hidden>
+                  <div class="popover-label">Page numbers</div>
+                  <label class="numbers-field">
+                    <span>Font</span>
+                    <select id="numbers-font"></select>
+                  </label>
+                  <label class="numbers-field">
+                    <span>Hide on pages</span>
+                    <input id="numbers-hide" spellcheck="false" placeholder="e.g. 1, 4-6" />
+                  </label>
+                  <div class="numbers-hint">Leave empty to show on every page.</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div id="summary-panel" class="tab-panel" hidden>
-        <div id="summary-mount"></div>
-      </div>
+      <div class="topbar-divider"></div>
 
-      <div id="goal-panel" class="tab-panel" hidden>
-        <div class="goal-row">
+      <div id="topbar-right">
+        <div id="tabs">
+          <button class="tab active" data-tab="summary">Summary</button>
+          <button class="tab" data-tab="goal">Writing goal</button>
+          <button class="tab" data-tab="session">Writing session</button>
+        </div>
+
+        <div id="summary-panel" class="tab-panel">
+          <div id="summary-mount"></div>
+        </div>
+
+        <div id="goal-panel" class="tab-panel" hidden>
+        <div id="goal-row" class="goal-row">
           <div id="goal-progress">
             <div class="goal-line">
               <span id="goal-text"></span>
@@ -227,18 +259,65 @@
               </button>
               <div id="calendar-popover" hidden>
                 <div class="cal-head">
-                  <button id="cal-prev" class="cal-nav" title="Previous month">
-                    ‹
-                  </button>
+                  <button id="cal-prev" class="cal-nav" title="Earlier">‹</button>
                   <span id="cal-title"></span>
-                  <button id="cal-next" class="cal-nav" title="Next month">
-                    ›
-                  </button>
+                  <button id="cal-next" class="cal-nav" title="Later">›</button>
                 </div>
-                <div id="cal-weekdays"></div>
-                <div id="cal-grid"></div>
+                <div id="cal-body">
+                  <div id="cal-weekdays"></div>
+                  <div id="cal-main">
+                    <div id="cal-months"></div>
+                    <div id="cal-grid"></div>
+                  </div>
+                </div>
+                <div id="cal-readout"></div>
+                <div class="cal-legend">
+                  <span>Less</span>
+                  <i class="cal-cell l0"></i><i class="cal-cell l1"></i><i class="cal-cell l2"></i><i class="cal-cell l3"></i><i class="cal-cell l4"></i>
+                  <span>Goal reached</span>
+                </div>
                 <div id="cal-summary"></div>
               </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="session-panel" class="tab-panel" hidden>
+          <div id="session-setup" class="session-row">
+            <div class="session-time" title="How long to write">
+              <input id="session-h" inputmode="numeric" maxlength="2" aria-label="Hours" />
+              <span>h</span>
+              <input id="session-m" inputmode="numeric" maxlength="3" aria-label="Minutes" />
+              <span>m</span>
+              <input id="session-s" inputmode="numeric" maxlength="3" aria-label="Seconds" />
+              <span>s</span>
+            </div>
+            <label class="session-inline">
+              <span>Words</span>
+              <input id="session-words" inputmode="numeric" placeholder="500" />
+            </label>
+            <button id="session-start" class="accent-button">Start</button>
+            <span id="session-error"></span>
+          </div>
+
+          <div id="session-running" class="session-row" hidden>
+            <div id="session-progress">
+              <div class="goal-line">
+                <span id="session-text"></span>
+                <span id="session-note"></span>
+              </div>
+              <div class="goal-bar"><div id="session-fill"></div></div>
+            </div>
+            <div class="goal-actions">
+              <button id="session-pause" class="sticker" title="Pause">
+                <svg viewBox="0 0 16 16"><path d="M5.5 4v8M10.5 4v8" /></svg>
+              </button>
+              <button id="session-stop" class="sticker" title="End session">
+                <svg viewBox="0 0 16 16"><path d="M4.5 4.5h7v7h-7z" /></svg>
+              </button>
+              <button id="session-done" class="sticker" title="Done" hidden>
+                <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -303,19 +382,21 @@
 
       <div id="main">
         <div id="backdrop-picker" hidden>
-          <button id="backdrop-button" title="Backdrop color">
+          <button id="backdrop-button" title="More">
             <svg viewBox="0 0 16 16">
-              <path
-                d="M8 1.8a6.2 6.2 0 1 0 0 12.4c.9 0 1.4-.6 1.4-1.2 0-.9-.7-1-.7-1.8 0-.7.6-1.2 1.3-1.2H12a2.2 2.2 0 0 0 2.2-2.2C14.2 4.4 11.5 1.8 8 1.8z"
-              />
-              <circle cx="5" cy="7.2" r=".9" />
-              <circle cx="7.8" cy="4.8" r=".9" />
-              <circle cx="11" cy="6.3" r=".9" />
+              <circle cx="3.5" cy="8" r="1.3" />
+              <circle cx="8" cy="8" r="1.3" />
+              <circle cx="12.5" cy="8" r="1.3" />
             </svg>
           </button>
           <div id="backdrop-popover" hidden>
             <div class="popover-label">Backdrop</div>
             <div id="backdrop-swatches"></div>
+            <div class="popover-separator"></div>
+            <button id="add-group" class="menu-item">
+              <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+              New section
+            </button>
           </div>
         </div>
 
@@ -338,12 +419,7 @@
                   title="Rename folder"
                 ></button>
               </div>
-              <div id="folder-meta-row">
-                <span id="folder-meta"></span>
-                <button id="add-group" class="plain-button small">
-                  + Add group
-                </button>
-              </div>
+              <div id="folder-meta"></div>
             </div>
             <div id="sections"></div>
           </div>
@@ -354,14 +430,15 @@
     </div>
 
     <div id="statusbar">
+      <span id="status-words"></span>
+      <span id="status-pages"></span>
       <span id="save-status"></span>
       <span class="status-spacer"></span>
+      <button id="status-session" title="Writing session" hidden></button>
       <button id="status-goal" title="Daily writing goal">
         <span id="status-goal-text"></span>
         <span class="mini-bar"><span id="status-goal-fill"></span></span>
       </button>
-      <span id="status-words"></span>
-      <span id="status-pages"></span>
       <button id="accent-button" title="Theme">
         <span class="accent-dot"></span>
       </button>
@@ -438,9 +515,20 @@
             placeholder="A few lines about what happens here"
           ></textarea>
         </div>
+        <label id="file-dialog-counts-field" class="check-field" hidden>
+          <input type="checkbox" id="file-dialog-counts" checked />
+          <span>
+            <span class="check-title">Count words toward my daily goal</span>
+            <span class="check-hint">Turn this off for outlines and drafts.</span>
+          </span>
+        </label>
         <div id="file-dialog-page-field">
           <div class="field-label">Page size</div>
           <div id="page-grid"></div>
+        </div>
+        <div id="file-dialog-icon-field" hidden>
+          <div class="field-label">Icon</div>
+          <div id="icon-grid"></div>
         </div>
         <div id="file-dialog-error"></div>
         <div class="welcome-buttons">
@@ -456,7 +544,7 @@
       <div class="menu-separator" id="ctx-sep"></div>
       <button id="ctx-rename">Rename</button>
       <button id="ctx-summary">Edit summary...</button>
-      <button id="ctx-page">Page size...</button>
+      <button id="ctx-page">Page settings...</button>
       <button id="ctx-delete">Delete</button>
     </div>
 

@@ -1,4 +1,5 @@
 import { repaginate } from "./extensions/pagination.js";
+import { normalizeNumbers, DEFAULT_NUMBERS } from "./numbers.js";
 
 // page sizes: add or change one by editing this list
 export const PAGE_SIZES = {
@@ -95,23 +96,31 @@ export function parseDocument(raw) {
   const match = raw.match(META_RE);
   let page = DEFAULT_PAGE;
   let summary = "";
+  let counts = true;
+  let icon = "";
+  let numbers = normalizeNumbers(null);
   if (match) {
     try {
       const meta = JSON.parse(match[1]);
       if (PAGE_SIZES[meta.page]) page = meta.page;
       if (typeof meta.summary === "string") summary = meta.summary;
+      if (meta.counts === false) counts = false;
+      if (typeof meta.icon === "string" && /^[a-z]{1,20}$/.test(meta.icon)) icon = meta.icon;
+      numbers = normalizeNumbers(meta.numbers);
     } catch {}
   }
-  return { page, summary, html: match ? raw.slice(match[0].length) : raw };
+  return { page, summary, counts, icon, numbers, html: match ? raw.slice(match[0].length) : raw };
 }
 
-export function serializeDocument(html, page, summary = "") {
+export function serializeDocument(html, { page, summary = "", counts = true, icon = "", numbers = null }) {
   const meta = { page };
   if (summary) meta.summary = summary;
+  if (counts === false) meta.counts = false;
+  if (icon) meta.icon = icon;
+  const n = normalizeNumbers(numbers);
+  if (JSON.stringify(n) !== JSON.stringify(DEFAULT_NUMBERS)) meta.numbers = n;
   // < and > are escaped so a summary can never close the comment early
-  const json = JSON.stringify(meta)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e");
+  const json = JSON.stringify(meta).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
   return `<!--writeland ${json}-->\n${html}`;
 }
 

@@ -1,4 +1,5 @@
 import { PAGE_SIZES, DEFAULT_PAGE } from "./pages.js";
+import { PAGE_ICONS } from "./icons.js";
 
 // the popup used for a new file, renaming, summaries, and changing a page size
 const fileDialog = document.getElementById("file-dialog");
@@ -8,6 +9,10 @@ const fileDialogSummaryField = document.getElementById(
   "file-dialog-summary-field",
 );
 const fileDialogPageField = document.getElementById("file-dialog-page-field");
+const fileDialogCountsField = document.getElementById("file-dialog-counts-field");
+const fileDialogCounts = document.getElementById("file-dialog-counts");
+const fileDialogIconField = document.getElementById("file-dialog-icon-field");
+const iconGrid = document.getElementById("icon-grid");
 const fileDialogName = document.getElementById("file-dialog-name");
 const fileDialogSummary = document.getElementById("file-dialog-summary");
 const pageGrid = document.getElementById("page-grid");
@@ -16,6 +21,25 @@ const fileDialogOk = document.getElementById("file-dialog-ok");
 const fileDialogCancel = document.getElementById("file-dialog-cancel");
 
 let dialogPage = DEFAULT_PAGE;
+let dialogIcon = "";
+
+function selectDialogIcon(key) {
+  dialogIcon = key;
+  iconGrid.querySelectorAll(".icon-choice").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.key === key);
+  });
+}
+
+for (const icon of PAGE_ICONS) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon-choice";
+  button.dataset.key = icon.key;
+  button.title = icon.label;
+  button.innerHTML = icon.svg;
+  button.addEventListener("click", () => selectDialogIcon(icon.key));
+  iconGrid.append(button);
+}
 
 function selectDialogPage(key) {
   dialogPage = key;
@@ -48,9 +72,13 @@ export function openFileDialog({
   askName,
   askPage = true,
   askSummary = false,
+  askCounts = false,
+  askIcon = false,
   name = "",
   summary = "",
   page = DEFAULT_PAGE,
+  counts = true,
+  icon = "",
   onSubmit,
 }) {
   fileDialogTitle.textContent = title;
@@ -58,6 +86,10 @@ export function openFileDialog({
   fileDialogNameField.hidden = !askName;
   fileDialogSummaryField.hidden = !askSummary;
   fileDialogPageField.hidden = !askPage;
+  fileDialogCountsField.hidden = !askCounts;
+  fileDialogIconField.hidden = !askIcon;
+  fileDialogCounts.checked = counts;
+  selectDialogIcon(icon);
   fileDialogName.value = name;
   fileDialogSummary.value = summary;
   fileDialogError.textContent = "";
@@ -86,6 +118,8 @@ export function openFileDialog({
         name: fileDialogName.value,
         page: dialogPage,
         summary: fileDialogSummary.value,
+        counts: fileDialogCounts.checked,
+        icon: dialogIcon,
       });
       if (error) fileDialogError.textContent = error;
       else close();

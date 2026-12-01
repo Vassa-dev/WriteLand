@@ -17,13 +17,16 @@ export async function startCreate(isDirectory) {
       okLabel: "Create",
       askName: true,
       page: getLastPage(),
-      onSubmit: async ({ name, page }) => {
+      askCounts: true,
+      counts: true,
+      askIcon: true,
+      onSubmit: async ({ name, page, counts, icon }) => {
         await parentTarget.open();
         const result = await window.api.createEntry(parentPath, name, false);
         if (result.error) return result.error;
 
         setLastPage(page);
-        await window.api.writeFile(result.path, serializeDocument("", page));
+        await window.api.writeFile(result.path, serializeDocument("", { page, counts, icon }));
         await refreshDir(parentPath);
         notifyTreeChange();
 

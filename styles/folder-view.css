@@ -13,22 +13,30 @@
   font-size: 22px;
 }
 
-#folder-meta-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 6px;
-}
-
 #folder-meta {
+  margin-top: 4px;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
-.plain-button.small {
-  height: 26px;
-  padding: 0 10px;
+.group-meta {
   font-size: 12px;
+  color: var(--text);
+}
+
+.section-loose.empty {
+  display: none;
+}
+
+#folder-view.is-dragging .section-loose.empty {
+  display: block;
+  min-height: 56px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+#folder-view.is-dragging .section-loose.empty .card-grid {
+  min-height: 0;
 }
 
 /* the pen that appears when you hover a title */
@@ -62,8 +70,7 @@
 }
 
 #folder-title-row:hover .title-edit,
-.card-head:hover .title-edit,
-.group-head:hover .title-edit {
+.card-head:hover .title-edit {
   display: flex;
 }
 
@@ -173,9 +180,22 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  height: 36px;
+  box-sizing: border-box;
   margin-bottom: 12px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
+}
+
+.group-head .title-edit,
+.group-head .group-remove {
+  display: flex;
+  visibility: hidden;
+}
+
+.group-head:hover .title-edit,
+.group-head:hover .group-remove {
+  visibility: visible;
 }
 
 .group-title {
@@ -217,9 +237,6 @@
   stroke-linecap: round;
 }
 
-.group-head:hover .group-remove {
-  display: flex;
-}
 
 .group-empty {
   grid-column: 1 / -1;
@@ -313,4 +330,40 @@
 .card.drop-inside {
   background: var(--accent-softer);
   outline: 2px solid var(--accent);
+}
+
+.popover-separator {
+  height: 1px;
+  margin: 12px -12px 6px;
+  background: var(--border);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+  padding: 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: var(--hover);
+}
+
+.menu-item svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }

@@ -179,6 +179,22 @@
   font-weight: 600;
 }
 
+#status-session {
+  margin-right: 14px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+#status-session:hover {
+  text-decoration: underline;
+}
+
 .mini-bar {
   width: 64px;
   height: 6px;

@@ -1,4 +1,4 @@
-import { EditorState } from "@tiptap/pm/state";
+import { EditorState, Selection } from "@tiptap/pm/state";
 import { DOMParser as PMDOMParser } from "@tiptap/pm/model";
 import { editor } from "./editor.js";
 import { setDeskMode } from "./desk.js";
@@ -10,13 +10,16 @@ import {
 } from "./pages.js";
 import { refreshStatus, setStatusActive, setSaveStatus } from "./statusbar.js";
 import { settleWrites } from "./pending.js";
-import { setBaseline, clearBaseline } from "./goal.js";
+import { setBaseline, clearBaseline, setCounting } from "./goal.js";
+import { getNumbers, setNumbers } from "./numbers.js";
 
 const deskEl = document.getElementById("desk");
 
 let currentFile = null;
 let currentPage = DEFAULT_PAGE;
 let currentSummary = "";
+let currentCounts = true;
+let currentIcon = "";
 let saveTimer = null;
 let suppressSave = false;
 
@@ -73,7 +76,13 @@ export async function saveNow() {
   try {
     await window.api.writeFile(
       currentFile,
-      serializeDocument(editor.getHTML(), currentPage, currentSummary),
+      serializeDocument(editor.getHTML(), {
+        page: currentPage,
+        summary: currentSummary,
+        counts: currentCounts,
+        icon: currentIcon,
+        numbers: getNumbers(),
+      }),
     );
     setSaveStatus("saved");
   } catch (err) {
@@ -116,12 +125,14 @@ function rememberView() {
 
 function restoreView(filePath) {
   const saved = viewState.get(filePath);
-  const end = editor.state.doc.content.size;
-  editor.commands.setTextSelection(
-    saved ? { from: saved.anchor, to: saved.head } : end,
-  );
-  editor.commands.focus(null, { scrollIntoView: !saved });
-  if (saved) deskEl.scrollTop = saved.scroll;
+  if (saved) {
+    editor.commands.setTextSelection({ from: saved.anchor, to: saved.head });
+  } else {
+    const { state, view } = editor;
+    view.dispatch(state.tr.setSelection(Selection.atStart(state.doc)));
+  }
+  editor.commands.focus(null, { scrollIntoView: false });
+  deskEl.scrollTop = saved ? saved.scroll : 0;
 }
 
 // ----- opening and closing -----
@@ -130,12 +141,16 @@ export async function openFile(filePath) {
   await flushSave();
   await settleWrites();
   const raw = await window.api.readFile(filePath);
-  const { page, summary, html } = parseDocument(raw);
+  const { page, summary, counts, icon, numbers, html } = parseDocument(raw);
   currentFile = filePath;
   currentPage = page;
   currentSummary = summary;
+  currentCounts = counts;
+  currentIcon = icon;
+  setNumbers(numbers);
   applyPage(page);
   loadIntoEditor(html);
+  setCounting(counts);
   setBaseline();
   showEditor(true);
   setStatusActive(true);
@@ -193,11 +208,15 @@ export function fileDeleted(targetPath) {
   }
 }
 
-// if the file whose page size changed is the open one, update the paper
-export function setPageIfOpen(filePath, page) {
+// if the open page's settings changed from the sidebar, keep the editor in step
+export function setPageSettingsIfOpen(filePath, { page, counts, icon }) {
   if (filePath !== currentFile) return;
   currentPage = page;
+  currentCounts = counts;
+  if (icon !== undefined) currentIcon = icon;
   applyPage(page);
+  setCounting(counts);
+  setBaseline();
   refreshStatus();
 }
 
@@ -206,6 +225,14 @@ export function setSummaryIfOpen(filePath, summary) {
   if (filePath !== currentFile) return;
   currentSummary = summary;
   notifyFileChange();
+}
+
+// called when something saved in the page header changes (page numbers)
+export function markDocumentChanged() {
+  if (currentFile) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 500);
+  }
 }
 
 applyPage(currentPage);

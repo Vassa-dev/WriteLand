@@ -1,6 +1,7 @@
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { getNumbers, numbersSignature } from "../numbers.js";
 
 const key = new PluginKey("pagination");
 
@@ -173,12 +174,16 @@ function renderNumbers(paper, count, pageH, margin, gap) {
     box.className = "page-numbers";
     paper.append(box);
   }
+  const { on, font, hide } = getNumbers();
   box.replaceChildren(
-    ...Array.from({ length: count }, (_, i) => {
+    ...Array.from({ length: count }, (_, i) => i + 1)
+      .filter((p) => on && !hide.includes(p))
+      .map((p) => {
       const n = document.createElement("div");
       n.className = "page-number";
-      n.textContent = String(i + 1);
-      n.style.top = i * (pageH + gap) + pageH - margin / 2 - 6 + "px";
+      n.textContent = String(p);
+      n.style.top = (p - 1) * (pageH + gap) + pageH - margin / 2 - 6 + "px";
+      if (font) n.style.fontFamily = font;
       return n;
     }),
   );
@@ -233,9 +238,7 @@ export const Pagination = Extension.create({
             editorView.dom.style.minHeight = result.minHeight + "px";
 
             const count = result.breaks.length + 1;
-            const sig = [count, result.pageH, result.margin, result.gap].join(
-              "|",
-            );
+            const sig = [count, result.pageH, result.margin, result.gap, numbersSignature()].join("|");
             if (sig !== lastSig) {
               lastSig = sig;
               renderNumbers(

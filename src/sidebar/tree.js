@@ -2,7 +2,7 @@ import {
   CHEVRON_SVG,
   FOLDER_CLOSED_SVG,
   FOLDER_OPEN_SVG,
-  FILE_SVG,
+  pageIcon,
   svgElement,
 } from "../icons.js";
 import { getCurrentFile, openFile } from "../files.js";
@@ -58,7 +58,7 @@ export function makeItem(entry, depth, parent) {
   if (!entry.isDirectory) {
     const spacer = document.createElement("span");
     spacer.className = "tree-spacer";
-    row.append(spacer, svgElement(FILE_SVG), label);
+    row.append(spacer, svgElement(pageIcon(entry.icon)), label);
     item.append(row);
 
     if (entry.path === getCurrentFile()) setActive(row);

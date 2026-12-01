@@ -1,4 +1,7 @@
-/* the right side of the window: the page area and the backdrop button */
+:root {
+  --topbar-h: 88px;
+}
+
 #main {
   position: relative;
   display: flex;
@@ -12,29 +15,61 @@
   min-height: 0;
 }
 
-/* the bar at the top: Formatting | Summary | Writing goal */
 #topbar {
-  position: relative;
-  z-index: 20;
+  display: flex;
+  align-items: stretch;
   flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--topbar-h);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
+#toolbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: min-content;
+  gap: 8px;
+  padding: 8px 16px;
+}
+
+.topbar-divider {
+  flex: 0 0 0;
+  margin: 8px 0;
+  border-left: 1px solid var(--border);
+}
+
+#topbar-right {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  gap: 4px;
+  min-width: 240px;
+  box-sizing: border-box;
+  padding: 8px 16px;
+}
+
 #tabs {
   display: flex;
+  flex-shrink: 0;
   gap: 2px;
-  padding: 6px 16px 0;
+  height: 24px;
 }
 
 .tab {
-  height: 30px;
-  padding: 0 14px;
+  height: 24px;
+  padding: 0 10px;
+  white-space: nowrap;
   border: none;
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -44,12 +79,13 @@
 
 .tab.active {
   color: var(--text);
-  font-weight: 600;
   border-bottom-color: var(--accent);
 }
 
 .tab-panel {
-  padding: 10px 16px 12px;
+  flex: 0 0 44px;
+  height: 44px;
+  min-width: 0;
 }
 
 .tab-panel.disabled {
@@ -57,53 +93,55 @@
   pointer-events: none;
 }
 
-/* summary tab */
-#summary-mount {
-  max-width: 760px;
-}
-
+#summary-mount,
 #summary-mount .summary-field {
-  height: 64px;
+  height: 100%;
 }
 
 #summary-mount .summary-textarea {
   font-size: 13px;
   line-height: 18px;
   border-color: var(--border);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
-/* writing goal tab */
 .goal-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16px 28px;
+  gap: 16px;
+  height: 100%;
 }
 
 #goal-progress {
   flex: 1;
-  min-width: 260px;
-  max-width: 560px;
+  min-width: 0;
 }
 
 .goal-line {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 6px;
-  font-size: 13px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 #goal-text {
   font-weight: 600;
+  white-space: nowrap;
 }
 
 #goal-note {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--text-muted);
 }
 
 .goal-bar {
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
   background: var(--hover);
   overflow: hidden;
@@ -120,15 +158,16 @@
 .goal-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-shrink: 0;
+  gap: 8px;
 }
 
 .sticker {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -159,7 +198,7 @@
 
 #goal-input {
   box-sizing: border-box;
-  width: 100px;
+  width: 90px;
   height: 30px;
   padding: 0 8px;
   border: 1px solid var(--accent);
@@ -171,19 +210,19 @@
   outline: none;
 }
 
-/* calendar */
 #calendar-wrap {
   position: relative;
 }
 
 #calendar-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 40;
+  position: fixed;
+  top: calc(var(--topbar-h) + 8px);
+  right: 16px;
+  z-index: 60;
   box-sizing: border-box;
-  width: 262px;
-  padding: 12px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -194,7 +233,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 #cal-title {
@@ -214,47 +253,113 @@
   cursor: pointer;
 }
 
-.cal-nav:hover {
+.cal-nav:hover:not(:disabled) {
   background: var(--hover);
 }
 
-#cal-weekdays,
+.cal-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+#cal-body {
+  display: flex;
+  gap: 6px;
+}
+
+#cal-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, 11px);
+  gap: 3px;
+  padding-top: 18px;
+  font-size: 10px;
+  line-height: 11px;
+  color: var(--text-muted);
+}
+
+#cal-months {
+  position: relative;
+  height: 14px;
+  margin-bottom: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+#cal-months span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
 #cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  text-align: center;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 11px);
+  grid-auto-columns: 11px;
+  gap: 3px;
 }
 
-#cal-weekdays span {
-  font-size: 11px;
-  color: var(--text-faint);
+.cal-cell {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--hover);
 }
 
-.cal-day {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  border-radius: 50%;
+.cal-cell.blank {
+  background: transparent;
+}
+
+.cal-cell.future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  opacity: 0.5;
+}
+
+.cal-cell.l1 {
+  background: color-mix(in srgb, var(--accent) 30%, var(--hover));
+}
+
+.cal-cell.l2 {
+  background: color-mix(in srgb, var(--accent) 55%, var(--hover));
+}
+
+.cal-cell.l3 {
+  background: color-mix(in srgb, var(--accent) 80%, var(--hover));
+}
+
+.cal-cell.l4 {
+  background: var(--accent);
+}
+
+.cal-cell.today {
+  outline: 1.5px solid var(--text-muted);
+  outline-offset: 1px;
+}
+
+#cal-readout {
+  margin-top: 10px;
+  min-height: 16px;
   font-size: 12px;
   color: var(--text);
 }
 
-.cal-day.partial {
-  background: var(--accent-softer);
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
-.cal-day.reached {
-  background: var(--accent);
-  color: var(--accent-on);
-  font-weight: 600;
+.cal-legend span:first-child {
+  margin-right: 2px;
 }
 
-.cal-day.today {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 3px var(--text-muted);
+.cal-legend span:last-child {
+  margin-left: 2px;
 }
 
 #cal-summary {
@@ -264,4 +369,194 @@
   font-size: 12px;
   line-height: 1.6;
   color: var(--text-muted);
+}
+
+/* writing session */
+#session-wrap {
+  position: relative;
+}
+
+#session-progress {
+  flex: 1;
+  min-width: 0;
+}
+
+#session-text {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#session-note {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+
+#session-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+#session-popover {
+  position: fixed;
+  top: calc(var(--topbar-h) + 8px);
+  right: 16px;
+  z-index: 60;
+  box-sizing: border-box;
+  width: 240px;
+  padding: 14px 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+}
+
+.session-field {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.session-field input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  margin-top: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.session-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+#session-error {
+  min-height: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+#session-start {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* writing session tab */
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+}
+
+.session-row[hidden] {
+  display: none;
+}
+
+.session-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.session-inline input {
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.session-inline input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+#session-start {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+#session-error {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.session-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.session-time input {
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+}
+
+.session-time input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+#session-h {
+  width: 34px;
+}
+
+#session-m,
+#session-s {
+  width: 40px;
+}
+
+.session-time span {
+  margin-right: 6px;
+}
+
+#session-words {
+  width: 64px;
+}
+
+#session-error {
+  flex: 1;
 }
