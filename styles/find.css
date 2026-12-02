@@ -1,0 +1,105 @@
+/* the find bar */
+#find-bar {
+  position: fixed;
+  top: calc(var(--topbar-h, 88px) + 10px);
+  right: 28px;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+/* a plain display:flex would beat the hidden attribute */
+#find-bar[hidden] {
+  display: none;
+}
+
+#find-input {
+  box-sizing: border-box;
+  width: 190px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+#find-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+#find-count {
+  min-width: 56px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+#find-count.none {
+  color: #dc2626;
+}
+
+#find-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#find-bar button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+#find-bar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#find-bar .find-toggle.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+#find-bar svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the highlights on the page (the page is always white, so these are fixed mixes) */
+.search-match {
+  background: color-mix(in srgb, var(--accent) 30%, #fff);
+  border-radius: 2px;
+}
+
+.search-current {
+  background: color-mix(in srgb, var(--accent) 65%, #fff);
+  outline: 1px solid var(--accent-strong);
+}

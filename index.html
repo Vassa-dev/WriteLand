@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="styles/statusbar.css" />
     <link rel="stylesheet" href="styles/folder-view.css" />
     <link rel="stylesheet" href="styles/topbar.css" />
+    <link rel="stylesheet" href="styles/find.css" />
   </head>
   <body>
     <div id="topbar">
@@ -424,7 +425,9 @@
             <div id="sections"></div>
           </div>
 
-          <div id="editor" hidden></div>
+          <div id="zoom-box">
+            <div id="editor" hidden></div>
+          </div>
         </div>
       </div>
     </div>
@@ -434,6 +437,15 @@
       <span id="status-pages"></span>
       <span id="save-status"></span>
       <span class="status-spacer"></span>
+      <div id="zoom-control">
+        <button id="zoom-out" title="Zoom out (Ctrl + scroll down)">
+          <svg viewBox="0 0 10 10"><path d="M2 5h6" /></svg>
+        </button>
+        <button id="zoom-level" title="Back to 100%">100%</button>
+        <button id="zoom-in" title="Zoom in (Ctrl + scroll up)">
+          <svg viewBox="0 0 10 10"><path d="M2 5h6M5 2v6" /></svg>
+        </button>
+      </div>
       <button id="status-session" title="Writing session" hidden></button>
       <button id="status-goal" title="Daily writing goal">
         <span id="status-goal-text"></span>
@@ -472,6 +484,32 @@
         <button class="swatch" data-accent="yellow" title="Yellow"></button>
         <button class="swatch" data-accent="green" title="Green"></button>
       </div>
+      <div class="popover-label">Background</div>
+      <div class="swatch-row">
+        <button class="base-swatch" data-base="neutral" title="Neutral"></button>
+        <button class="base-swatch" data-base="pink" title="Pink"></button>
+        <button class="base-swatch" data-base="blue" title="Blue"></button>
+        <button class="base-swatch" data-base="green" title="Green"></button>
+        <button class="base-swatch" data-base="yellow" title="Yellow"></button>
+        <button class="base-swatch" data-base="lavender" title="Lavender"></button>
+        <button class="base-swatch" data-base="peach" title="Peach"></button>
+      </div>
+    </div>
+
+    <div id="find-bar" hidden>
+      <input id="find-input" placeholder="Find in this page" spellcheck="false" />
+      <span id="find-count"></span>
+      <button id="find-case" class="find-toggle" title="Match case">Aa</button>
+      <button id="find-word" class="find-toggle" title="Whole word"><u>ab</u></button>
+      <button id="find-prev" title="Previous (Shift+Enter)">
+        <svg viewBox="0 0 10 10"><path d="M2 6.5l3-3 3 3" /></svg>
+      </button>
+      <button id="find-next" title="Next (Enter)">
+        <svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" /></svg>
+      </button>
+      <button id="find-close" title="Close (Esc)">
+        <svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5" /></svg>
+      </button>
     </div>
 
     <div id="welcome" hidden>

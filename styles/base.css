@@ -68,6 +68,60 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23e6e6ea' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.5l3 3 3-3'/%3E%3C/svg%3E");
 }
 
+/* background colors: the color each base mixes into the grays */
+:root[data-base="pink"] { --base: #ec4899; }
+:root[data-base="blue"] { --base: #3b6fd4; }
+:root[data-base="green"] { --base: #16a34a; }
+:root[data-base="yellow"] { --base: #eab308; }
+:root[data-base="lavender"] { --base: #8b5cf6; }
+:root[data-base="peach"] { --base: #f97316; }
+
+/* any background but Neutral, light theme */
+:root[data-theme="light"]:not([data-base="neutral"]) {
+  --desk: color-mix(in srgb, var(--base) 22%, #ececef);
+  --panel: color-mix(in srgb, var(--base) 12%, #f7f7f8);
+  --surface: color-mix(in srgb, var(--base) 5%, #ffffff);
+  --hover: color-mix(in srgb, var(--base) 20%, #f0f0f2);
+  --border: color-mix(in srgb, var(--base) 30%, #d4d4d8);
+  --guide: color-mix(in srgb, var(--base) 22%, #e4e4e8);
+  --guide-hover: color-mix(in srgb, var(--base) 38%, #c9c9d1);
+}
+
+/* any background but Neutral, night theme */
+:root[data-theme="night"]:not([data-base="neutral"]) {
+  --desk: color-mix(in srgb, var(--base) 16%, #141418);
+  --panel: color-mix(in srgb, var(--base) 14%, #1d1d22);
+  --surface: color-mix(in srgb, var(--base) 12%, #26262c);
+  --hover: color-mix(in srgb, var(--base) 22%, #33333a);
+  --border: color-mix(in srgb, var(--base) 24%, #3b3b44);
+  --guide: color-mix(in srgb, var(--base) 18%, #30303a);
+  --guide-hover: color-mix(in srgb, var(--base) 34%, #484852);
+}
+
+/* the background swatches in the theme panel */
+.base-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.base-swatch[data-base="neutral"] { background: #e4e4e7; }
+.base-swatch[data-base="pink"] { background: #f4c6dc; }
+.base-swatch[data-base="blue"] { background: #c9d9f2; }
+.base-swatch[data-base="green"] { background: #c5e6cf; }
+.base-swatch[data-base="yellow"] { background: #f3e6a8; }
+.base-swatch[data-base="lavender"] { background: #d9ccf2; }
+.base-swatch[data-base="peach"] { background: #f6d3b8; }
+
+.base-swatch.selected {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--accent-strong);
+}
+
 /* app-wide basics */
 body {
   display: flex;

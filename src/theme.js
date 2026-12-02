@@ -1,5 +1,7 @@
+// FILE: src/theme.js
 const ACCENTS = ["pink", "blue", "yellow", "green"];
 const THEMES = ["light", "night"];
+const BASES = ["neutral", "pink", "blue", "green", "yellow", "lavender", "peach"];
 const root = document.documentElement;
 const button = document.getElementById("accent-button");
 const popover = document.getElementById("accent-popover");
@@ -23,11 +25,16 @@ function save(key, value) {
 function apply() {
   const accent = read("accent", ACCENTS, "pink");
   const theme = read("theme", THEMES, "light");
+  const base = read("base", BASES, "neutral");
   root.dataset.accent = accent;
   root.dataset.theme = theme;
+  root.dataset.base = base;
   themeSwitch.setAttribute("aria-checked", String(theme === "night"));
   popover.querySelectorAll(".swatch").forEach((swatch) => {
     swatch.classList.toggle("selected", swatch.dataset.accent === accent);
+  });
+  popover.querySelectorAll(".base-swatch").forEach((swatch) => {
+    swatch.classList.toggle("selected", swatch.dataset.base === base);
   });
 }
 
@@ -45,10 +52,17 @@ themeSwitch.addEventListener("click", () => {
 
 // the panel stays open after a choice so you can try a few
 popover.addEventListener("click", (e) => {
-  const swatch = e.target.closest(".swatch");
-  if (!swatch) return;
-  save("accent", swatch.dataset.accent);
-  apply();
+  const accentSwatch = e.target.closest(".swatch");
+  if (accentSwatch) {
+    save("accent", accentSwatch.dataset.accent);
+    apply();
+    return;
+  }
+  const baseSwatch = e.target.closest(".base-swatch");
+  if (baseSwatch) {
+    save("base", baseSwatch.dataset.base);
+    apply();
+  }
 });
 
 document.addEventListener("click", (e) => {
@@ -60,5 +74,5 @@ document.addEventListener("keydown", (e) => {
 
 // other windows follow when you change it in one of them
 window.addEventListener("storage", (e) => {
-  if (e.key === "accent" || e.key === "theme") apply();
+  if (e.key === "accent" || e.key === "theme" || e.key === "base") apply();
 });

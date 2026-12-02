@@ -7,6 +7,7 @@ import { FontSize } from "./extensions/font-size.js";
 import { Divider } from "./extensions/divider.js";
 import { ParagraphIndent } from "./extensions/paragraph-indent.js";
 import { Pagination } from "./extensions/pagination.js";
+import { Search } from "./extensions/search.js";
 
 export const editor = new Editor({
   element: document.getElementById("editor"),
@@ -19,6 +20,7 @@ export const editor = new Editor({
     Divider,
     ParagraphIndent,
     Pagination,
+    Search,
   ],
   content: "",
   editorProps: {

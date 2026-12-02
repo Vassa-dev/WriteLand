@@ -121,3 +121,14 @@
   font-size: 16px;
   font-weight: 600;
 }
+
+/* zoom: the box takes the zoomed size, the page is scaled inside it */
+#zoom-box {
+  position: relative;
+  margin: 0 auto;
+}
+
+#zoom-box > #editor {
+  margin: 0;
+  transform-origin: 0 0;
+}

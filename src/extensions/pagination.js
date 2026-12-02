@@ -83,7 +83,20 @@ function findSplit(view, node, offset, pageEnd, natY, lh) {
 }
 
 // work out where every page break goes
+// the page may be zoomed with a CSS transform. Measure it at 100%, so page breaks
+// never depend on the zoom. (Nothing is painted between these lines, so no flicker.)
 function measure(view) {
+  const paper = view.dom.parentElement;
+  const saved = paper ? paper.style.transform : "";
+  if (paper) paper.style.transform = "none";
+  try {
+    return measureAtFullSize(view);
+  } finally {
+    if (paper) paper.style.transform = saved;
+  }
+}
+
+function measureAtFullSize(view) {
   const dom = view.dom;
   const paper = dom.parentElement;
   if (!paper || paper.hidden) return null;

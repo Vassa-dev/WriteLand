@@ -82,6 +82,9 @@ export async function changePageSize(entry) {
         serializeDocument(doc.html, { ...doc, page, counts, icon }),
       );
       setPageSettingsIfOpen(entry.path, { page, counts, icon });
+
+      // re-read the folder so the sidebar and the boxes show the new icon
+      await refreshDir(entry.path.replace(/[\\/][^\\/]*$/, ""));
       notifyTreeChange();
     },
   });
