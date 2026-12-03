@@ -22,6 +22,7 @@ let currentCounts = true;
 let currentIcon = "";
 let saveTimer = null;
 let suppressSave = false;
+let currentInNotes = false;
 
 // where the cursor and scroll position were in each file the last time you left it
 const viewState = new Map();
@@ -150,7 +151,8 @@ export async function openFile(filePath) {
   setNumbers(numbers);
   applyPage(page);
   loadIntoEditor(html);
-  setCounting(counts);
+  currentInNotes = await window.api.isInNotes(filePath);
+  setCounting(counts && !currentInNotes);
   setBaseline();
   showEditor(true);
   setStatusActive(true);
@@ -215,7 +217,7 @@ export function setPageSettingsIfOpen(filePath, { page, counts, icon }) {
   currentCounts = counts;
   if (icon !== undefined) currentIcon = icon;
   applyPage(page);
-  setCounting(counts);
+  setCounting(counts && !currentInNotes);
   setBaseline();
   refreshStatus();
 }
@@ -233,6 +235,13 @@ export function markDocumentChanged() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 500);
   }
+}
+
+// call after a folder's type changes: the open page may now be in (or out of) Notes
+export async function refreshNotesState() {
+  if (!currentFile) return;
+  currentInNotes = await window.api.isInNotes(currentFile);
+  setCounting(currentCounts && !currentInNotes);
 }
 
 applyPage(currentPage);

@@ -13,8 +13,43 @@
     <link rel="stylesheet" href="styles/folder-view.css" />
     <link rel="stylesheet" href="styles/topbar.css" />
     <link rel="stylesheet" href="styles/find.css" />
+    <link rel="stylesheet" href="styles/folder-dialog.css" />
   </head>
   <body>
+    <div id="folder-dialog-backdrop" hidden>
+      <form id="folder-dialog">
+        <h3>New folder</h3>
+
+        <label class="field-label" for="folder-dialog-name">Name</label>
+        <input id="folder-dialog-name" spellcheck="false" autocomplete="off" />
+
+        <div class="field-label type-label">What is this folder for?</div>
+        <div class="type-options">
+          <label class="type-option">
+            <input type="radio" name="folder-kind" value="manuscript" checked />
+            <span class="type-card">
+              <span class="type-name">Manuscript</span>
+              <span class="type-desc">Your story: chapters, scenes, parts. Words count toward your daily goal.</span>
+            </span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="folder-kind" value="notes" />
+            <span class="type-card">
+              <span class="type-name">Notes</span>
+              <span class="type-desc">Outlines, worldbuilding, research, ideas. Words here do not count toward your goal.</span>
+            </span>
+          </label>
+        </div>
+
+        <div id="folder-dialog-error" class="dialog-error"></div>
+
+        <div class="dialog-buttons">
+          <button type="button" id="folder-dialog-cancel" class="plain-button">Cancel</button>
+          <button type="submit" id="folder-dialog-ok" class="accent-button">Create</button>
+        </div>
+      </form>
+    </div>
+
     <div id="topbar">
       <div id="toolbar">
         <div class="toolbar-group">
@@ -582,6 +617,7 @@
       <div class="menu-separator" id="ctx-sep"></div>
       <button id="ctx-rename">Rename</button>
       <button id="ctx-summary">Edit summary...</button>
+      <button id="ctx-kind" hidden></button>
       <button id="ctx-page">Page settings...</button>
       <button id="ctx-delete">Delete</button>
     </div>

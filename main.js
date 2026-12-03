@@ -83,6 +83,23 @@ function orderReplace(dirPath, oldName, newName) {
     );
 }
 
+// folders are "manuscript" unless their hidden file says "notes"
+function folderKind(dirPath) {
+  const meta = readFolderMeta(dirPath)
+  return meta && meta.kind === 'notes' ? 'notes' : 'manuscript'
+}
+
+// true if this path, or any folder above it, is a Notes folder
+function inNotes(targetPath) {
+  let current = path.resolve(targetPath)
+  for (;;) {
+    if (folderKind(current) === 'notes') return true
+    const parent = path.dirname(current)
+    if (parent === current) return false
+    current = parent
+  }
+}
+
 function defaultCompare(a, b) {
   if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1;
   return a.name.localeCompare(b.name, undefined, { numeric: true });
@@ -116,6 +133,7 @@ function listDirectory(dirPath) {
       if (!isDirectory && entry.name.toLowerCase().endsWith('.html')) {
         item.icon = readHeaderIcon(full)
       }
+      if (item.isDirectory && folderKind(full) === 'notes') item.kind = 'notes'
       return item
     })
 
@@ -368,6 +386,18 @@ ipcMain.handle("workspace:choose", (event) =>
 
 // list one folder: folders first, then files, sorted by name
 ipcMain.handle("workspace:list", (event, dirPath) => listDirectory(dirPath));
+
+ipcMain.handle('folder:kind', (event, dirPath) => folderKind(dirPath))
+
+ipcMain.handle('folder:setKind', (event, { dirPath, kind }) => {
+  const meta = { ...(readFolderMeta(dirPath) || {}) }
+  if (kind === 'notes') meta.kind = 'notes'
+  else delete meta.kind
+  writeFolderMeta(dirPath, meta)
+})
+
+// is this folder or page inside a Notes folder?
+ipcMain.handle('path:inNotes', (event, targetPath) => inNotes(targetPath))
 
 // a folder's contents with a word count and summary for each item
 ipcMain.handle("folder:summary", (event, dirPath) =>

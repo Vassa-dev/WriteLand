@@ -1,0 +1,130 @@
+#folder-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+#folder-dialog-backdrop[hidden] {
+  display: none;
+}
+
+#folder-dialog {
+  box-sizing: border-box;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+#folder-dialog h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+#folder-dialog .field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+#folder-dialog .type-label {
+  margin-top: 20px;
+}
+
+#folder-dialog-name {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+#folder-dialog-name:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.type-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.type-option {
+  display: block;
+  cursor: pointer;
+}
+
+.type-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.type-card {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.type-option:hover .type-card {
+  background: var(--hover);
+}
+
+.type-option input:checked + .type-card {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+}
+
+.type-option input:focus-visible + .type-card {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.type-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.type-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+#folder-dialog .dialog-error {
+  min-height: 16px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+#folder-dialog .dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tree-row.is-notes .tree-icon,
+.tree-row.is-notes svg:first-of-type {
+  stroke-dasharray: 2 2;
+}

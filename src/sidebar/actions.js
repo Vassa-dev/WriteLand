@@ -4,6 +4,7 @@ import {
   flushSave,
   setPageSettingsIfOpen,
   setSummaryIfOpen,
+  refreshNotesState,
 } from "../files.js";
 import { openFileDialog } from "../dialog.js";
 import { editInline } from "../inline-edit.js";
@@ -19,6 +20,14 @@ import {
   notifyTreeChange,
 } from "./state.js";
 import { displayName, isDocumentName } from "./helpers.js";
+
+export async function toggleFolderKind(entry) {
+  const next = entry.kind === "notes" ? "manuscript" : "notes";
+  await window.api.setFolderKind(entry.path, next);
+  await refreshDir(entry.path.replace(/[\\/][^\\/]*$/, ""));
+  notifyTreeChange();
+  refreshNotesState();
+}
 
 // the rename itself. Returns an error message, or nothing when it worked
 async function renameTo({ entry, parent, typed }) {
@@ -67,11 +76,12 @@ export async function removeItem({ entry, item }) {
 export async function changePageSize(entry) {
   await flushSave();
   const doc = parseDocument(await window.api.readFile(entry.path));
+  const inNotes = await window.api.isInNotes(entry.path);
   openFileDialog({
     title: "Page settings",
     okLabel: "Apply",
     askName: false,
-    askCounts: true,
+    askCounts: !inNotes,
     page: doc.page,
     counts: doc.counts,
     askIcon: true,

@@ -8,3 +8,4 @@ import "./sidebar/resizer.js";
 import "./sidebar/workspace.js"; // also loads the rest of the sidebar
 import "./numbers-control.js";
 import "./session.js";
+import "./folder-dialog.js";

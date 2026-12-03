@@ -14,6 +14,7 @@ import {
   removeItem,
   changePageSize,
   editSummary,
+  toggleFolderKind,
 } from "./actions.js";
 import { startCreate } from "./create.js";
 import { attachRowDrag } from "./dnd.js";
@@ -51,6 +52,14 @@ export function makeItem(entry, depth, parent) {
       pageSize: isDocument ? () => changePageSize(entry) : null,
       addPage: entry.isDirectory ? () => startCreate(false) : null,
       addFolder: entry.isDirectory ? () => startCreate(true) : null,
+      toggleKind: entry.isDirectory
+        ? () => toggleFolderKind(entry)
+        : null,
+      kindLabel: entry.isDirectory
+        ? entry.kind === "notes"
+          ? "notes"
+          : "manuscript"
+        : null,
       ...overrides,
     });
   };
@@ -81,8 +90,10 @@ export function makeItem(entry, depth, parent) {
   } else {
     const chevron = svgElement(CHEVRON_SVG);
     let icon = svgElement(FOLDER_CLOSED_SVG);
+    icon.classList.add("tree-icon");
     row.append(chevron, icon, label);
     item.append(row);
+    if (entry.kind === "notes") row.classList.add("is-notes");
 
     const children = document.createElement("div");
     children.className = "tree-children";
@@ -97,6 +108,7 @@ export function makeItem(entry, depth, parent) {
       else state.expanded.delete(entry.path);
       chevron.classList.toggle("collapsed", !open);
       const newIcon = svgElement(open ? FOLDER_OPEN_SVG : FOLDER_CLOSED_SVG);
+      newIcon.classList.add("tree-icon");
       icon.replaceWith(newIcon);
       icon = newIcon;
     };

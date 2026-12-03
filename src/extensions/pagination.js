@@ -62,18 +62,36 @@ function lineBox(view, q, natY, lh) {
   return { top: natY(c.top) - lead, bottom: natY(c.bottom) + lead };
 }
 
-// find the first line of a paragraph that does not fit above pageEnd
+// where the last line of a paragraph starts
+function startOfLastLine(view, start, end, lh) {
+  const endBottom = view.coordsAtPos(end, 1).bottom;
+  let lo = start;
+  let hi = end;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (view.coordsAtPos(mid, 1).bottom >= endBottom - lh / 2) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
+// find the first line of a paragraph that does not fit above pageEnd.
+// The caller already knows the paragraph runs past the page, so there is always a line to split at.
 function findSplit(view, node, offset, pageEnd, natY, lh) {
   const start = offset + 1;
   const end = offset + node.nodeSize - 1;
   try {
-    if (lineBox(view, end, natY, lh).bottom <= pageEnd + 0.5) return null;
     let lo = start;
     let hi = end;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
       if (lineBox(view, mid, natY, lh).bottom > pageEnd + 0.5) hi = mid;
       else lo = mid + 1;
+    }
+    // the estimate says every line fits, but the paragraph does not: its last line is the one
+    // that overflows. (Pushing the whole paragraph instead would leave a big gap behind.)
+    if (lineBox(view, lo, natY, lh).bottom <= pageEnd + 0.5) {
+      lo = startOfLastLine(view, start, end, lh);
     }
     if (lo <= start) return null; // even the first line does not fit
     return { pos: lo, lineTop: lineBox(view, lo, natY, lh).top };

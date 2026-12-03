@@ -33,6 +33,10 @@ contextBridge.exposeInMainWorld("api", {
   getGroups: (dirPath) => ipcRenderer.invoke("folder:get-groups", dirPath),
   setGroups: (dirPath, groups) =>
     ipcRenderer.invoke("folder:set-groups", { dirPath, groups }),
+  folderKind: (dirPath) => ipcRenderer.invoke("folder:kind", dirPath),
+  setFolderKind: (dirPath, kind) =>
+    ipcRenderer.invoke("folder:setKind", { dirPath, kind }),
+  isInNotes: (targetPath) => ipcRenderer.invoke("path:inNotes", targetPath),
   readGoal: (workspace) => ipcRenderer.invoke("goal:read", workspace),
   writeGoal: (workspace, data) =>
     ipcRenderer.invoke("goal:write", { workspace, data }),
